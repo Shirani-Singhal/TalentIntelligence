@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm border-0">
+                <!-- Card Header -->
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">📤 Upload Employee Skills (CSV/Excel)</h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% endif %}
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <!-- Direct message variables (if used) -->
+                    {% if success %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            ✅ {{ success }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            ❌ {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Upload Form -->
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label fw-semibold">Select CSV or Excel file</label>
+                            <input class="form-control" type="file" id="file" name="file" accept=".csv,.xlsx,.xls" required>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-text">
+                                <strong>Required columns:</strong> Emp ID, Name, Category, Skill, Current, Required
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">🚀 Upload & Process</button>
+                            <a href="{{ url_for('skill_gap') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                    
+                    <!-- Instructions Section -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-semibold">📋 File Requirements:</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item px-0">File must be <b>.csv</b> or <b>.xlsx</b> format</li>
+                            <li class="list-group-item px-0">Ensure no empty rows or missing values in required columns</li>
+                            <li class="list-group-item px-0">First row should contain column headers</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Back to Dashboard Button -->
+            <div class="text-center mt-4">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

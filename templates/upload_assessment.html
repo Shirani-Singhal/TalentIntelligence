@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm border-0">
+                <!-- Card Header -->
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">📝 Upload Assessment</h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% endif %}
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <!-- Direct message variables (if used) -->
+                    {% if success %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            ✅ {{ success }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            ❌ {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Upload Form -->
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="user_id" class="form-label fw-semibold">👤 Employee</label>
+                            <select class="form-select" id="user_id" name="user_id" required>
+                                <option value="">Select Employee</option>
+                                {% for user in users %}
+                                <option value="{{ user.user_id }}">{{ user.name }} ({{ user.role }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="skill_id" class="form-label fw-semibold">🎯 Skill</label>
+                            <select class="form-select" id="skill_id" name="skill_id" required>
+                                <option value="">Select Skill</option>
+                                {% for skill in skills %}
+                                <option value="{{ skill.skill_id }}">{{ skill.skill_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-semibold">📂 Assessment File (CSV)</label>
+                            <input class="form-control" type="file" id="file" name="file" accept=".csv" required>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-info flex-fill">🚀 Upload & Analyze</button>
+                            <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                    
+                    <!-- Instructions Section -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-semibold">📋 File Requirements:</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item px-0">File must be in <b>CSV format</b></li>
+                            <li class="list-group-item px-0">Required columns: 
+                                <code>emp_id</code>, <code>skill</code>, <code>assessment_score</code>, 
+                                <code>max_score</code>, <code>date</code>
+                            </li>
+                            <li class="list-group-item px-0">Scores must be numeric values (e.g., 0-100)</li>
+                            <li class="list-group-item px-0">Ensure no empty rows or missing values</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Preview Table (if available) -->
+                    {% if preview %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-semibold">📊 Preview:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        {% for col in preview.columns %}
+                                        <th>{{ col }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in preview.rows %}
+                                    <tr>
+                                        {% for val in row %}
+                                        <td>{{ val }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

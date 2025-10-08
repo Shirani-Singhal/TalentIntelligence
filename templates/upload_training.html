@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0">
+                <!-- Card Header -->
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">📤 Upload Training Calendar</h4>
+                    <small class="opacity-75">Add new trainings or update existing ones</small>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                      {% if messages %}
+                        {% for category, message in messages %}
+                          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                              {{ message }}
+                              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+
+                    <!-- Upload form -->
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-bold fs-5">Select CSV File</label>
+                            <input type="file" class="form-control form-control-lg" name="file" id="file" accept=".csv" required>
+                            <div class="form-text">
+                                Choose a CSV file to add new trainings or update existing ones
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('training_calendar') }}" class="btn btn-outline-secondary me-md-2">
+                                📅 View Calendar
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                                🚀 Upload & Update
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Instructions -->
+                    <div class="mt-5 p-4 bg-light rounded">
+                        <h5 class="mb-3">📋 Accepted CSV Formats</h5>
+                        <p class="mb-3">Your CSV file can use any of these column name variations:</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Purpose</th>
+                                        <th>Accepted Column Names</th>
+                                        <th>Required</th>
+                                        <th>Example</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Training Title</td>
+                                        <td><code>title</code> or <code>Title</code></td>
+                                        <td>✅</td>
+                                        <td>Safety Training</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Skill Name</td>
+                                        <td><code>skill_name</code> or <code>Skill Name</code> or <code>Skill</code></td>
+                                        <td>✅</td>
+                                        <td>Safety</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Date</td>
+                                        <td><code>date</code> or <code>Date</code></td>
+                                        <td>✅</td>
+                                        <td>25-05-21 or 2025-05-21</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Description</td>
+                                        <td><code>description</code> or <code>Description</code></td>
+                                        <td>❌</td>
+                                        <td>Improve production safety awareness</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Participants</td>
+                                        <td><code>participants</code> or <code>Participants</code></td>
+                                        <td>❌</td>
+                                        <td>24,22,44,246</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Status</td>
+                                        <td><code>status</code> or <code>Status</code></td>
+                                        <td>❌</td>
+                                        <td>completed</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6>🔄 How It Works:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card border-success mb-3">
+                                        <div class="card-body">
+                                            <h6 class="card-title">✅ New Trainings</h6>
+                                            <p class="card-text">If no training exists with the same title, skill, and date, a new training will be created.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card border-info mb-3">
+                                        <div class="card-body">
+                                            <h6 class="card-title">📝 Existing Trainings</h6>
+                                            <p class="card-text">If a training with same title, skill, and date exists, it will be updated with new data.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="card border-warning">
+                                        <div class="card-body">
+                                            <h6 class="card-title">🎯 Competency Updates</h6>
+                                            <p class="card-text">Trainings marked as "completed" or with past dates will automatically update participant competencies.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6>📝 Date Format Tips:</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><b>Short format:</b> <code>25-05-21</code> → Will be converted to 2021-05-25</li>
+                                <li class="list-group-item"><b>Standard format:</b> <code>2025-12-25</code> or <code>25-12-2025</code></li>
+                                <li class="list-group-item"><b>Past dates:</b> Automatically trigger competency updates</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Sample CSV Download -->
+                    <div class="mt-4 text-center">
+                        <h6>Need a template?</h6>
+                        <button class="btn btn-outline-success mb-2" onclick="downloadSampleCSV()">
+                            📥 Download Sample CSV
+                        </button>
+                        <p class="text-muted small">Use this template to ensure proper formatting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadSampleCSV() {
+    const sampleContent = `Title,Skill Name,Description,Date,Participants,Status
+Safety Training,Safety,Improve production safety awareness,25-05-21,24,22,44,246,
+Python Basics,Python,Introduction to Python programming,2025-12-25,101,102,103,
+Team Leadership,Leadership,Develop team management skills,2025-12-26,201,202,203,
+Completed Training,Safety,Already completed training,2024-11-15,301,302,303,completed`;
+
+    const blob = new Blob([sampleContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'training_template.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+// Add loading state to form
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    const btn = document.getElementById('uploadBtn');
+    btn.innerHTML = '⏳ Uploading...';
+    btn.disabled = true;
+});
+</script>
+
+<style>
+.card {
+    border-radius: 10px;
+}
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+.table th {
+    font-weight: 600;
+}
+.list-group-item {
+    border: none;
+    padding: 0.5rem 0;
+}
+</style>
+{% endblock %}
